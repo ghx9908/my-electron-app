@@ -28,13 +28,9 @@
 </head>
 
 <body>
-  <img src="http://img.zlib.cn/electron.webp" />
-  <h1>Electron 实战训练营</h1>
-  <p id="info"></p>
-
-  <p id="platform">操作系统：</p>
-  <p id="release">版本号：</p>
-
+  <p id="isDarkMode">当前系统是采用暗黑模式：</p>
+  <button onclick="setTheme('light')">设置浅色</button>
+  <button onclick="setTheme('dark')">设置深色</button>
 </body>
 <script src="./renderer.js"></script>
 

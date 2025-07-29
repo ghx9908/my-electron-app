@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require("electron")
+const { app, BrowserWindow, ipcMain, nativeTheme } = require("electron")
 const path = require("path")
 
 const createWindow = () => {
@@ -19,15 +19,8 @@ const createWindow = () => {
 }
 
 app.whenReady().then(() => {
-  ipcMain.handle("ping", () => "pong")
+  ipcMain.on("isDarkMode", (event, args) => {
+    event.returnValue = nativeTheme.shouldUseDarkColors
+  })
   createWindow()
-  createWindow()
-  createWindow()
-  // app.on("activate", () => {
-  //   if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  // })
-})
-
-app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") app.quit()
 })
