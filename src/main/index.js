@@ -7,7 +7,9 @@ const createWindow = () => {
     height: 600,
     titleBarStyle: "hiddenInset",
     webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
+      nodeIntegration: true, //开启 node.js 环境集成
+      contextIsolation: false, // 关闭上下文隔离
+      // preload: path.join(__dirname, "preload.js"),
     },
   })
   win.loadFile(path.join(__dirname, "../renderer/index.html"))
