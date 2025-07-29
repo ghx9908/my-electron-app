@@ -7,9 +7,9 @@ const createWindow = () => {
     height: 600,
     titleBarStyle: "hiddenInset",
     webPreferences: {
-      nodeIntegration: true, //开启 node.js 环境集成
-      contextIsolation: false, // 关闭上下文隔离
-      // preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true, // 默认就是 true
+      preload: path.join(__dirname, "../preload/index.js"),
+      sandbox: false,
     },
   })
   win.loadFile(path.join(__dirname, "../renderer/index.html"))
@@ -21,9 +21,11 @@ const createWindow = () => {
 app.whenReady().then(() => {
   ipcMain.handle("ping", () => "pong")
   createWindow()
-  app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
-  })
+  createWindow()
+  createWindow()
+  // app.on("activate", () => {
+  //   if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  // })
 })
 
 app.on("window-all-closed", () => {
