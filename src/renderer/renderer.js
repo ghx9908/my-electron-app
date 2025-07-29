@@ -27,5 +27,3 @@ async function setTheme(theme) {
   await window.electronAPI.theme.setTheme(theme)
   console.log("设置成功", theme)
 }
-
-setTheme("light")
