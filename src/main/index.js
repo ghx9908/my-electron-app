@@ -5,7 +5,7 @@ const createWindow = () => {
   const win = new BrowserWindow({
     width: 800,
     height: 600,
-    titleBarStyle: "hiddenInset",
+    // titleBarStyle: "hiddenInset",
     webPreferences: {
       contextIsolation: true, // 默认就是 true
       preload: path.join(__dirname, "../preload/index.js"),
