@@ -1,12 +1,11 @@
 {
   "name": "my-electron-app",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "src/main/index.js",
   "license": "MIT",
   "devDependencies": {
-    "electron": "25"
+    "electron": "^37.2.4"
   },
-  "main": "src/main/index.js",
   "scripts": {
     "dev": "electron ."
   }
