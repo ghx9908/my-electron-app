@@ -20,7 +20,7 @@ const createWindow = () => {
 
 app.whenReady().then(() => {
   ipcMain.on("isDarkMode", (event, args) => {
-    event.returnValue = nativeTheme.shouldUseDarkColors
+    event.reply("isDarkMode", nativeTheme.shouldUseDarkColors)
   })
   createWindow()
 })
