@@ -21,3 +21,11 @@ async function checkDarkMode() {
 
 // 页面加载时检查暗黑模式
 checkDarkMode()
+
+async function setTheme(theme) {
+  console.log("设置主题", theme)
+  await window.electronAPI.theme.setTheme(theme)
+  console.log("设置成功", theme)
+}
+
+setTheme("light")

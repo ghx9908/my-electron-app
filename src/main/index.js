@@ -22,5 +22,11 @@ app.whenReady().then(() => {
   ipcMain.handle("isDarkMode", (event, args) => {
     return nativeTheme.shouldUseDarkColors
   })
+
+  ipcMain.handle("setTheme", (event, theme) => {
+    nativeTheme.themeSource = theme
+    console.log("setTheme", theme)
+    return true
+  })
   createWindow()
 })
