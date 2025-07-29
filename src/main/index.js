@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require("electron")
+const { app, BrowserWindow, ipcMain } = require("electron")
 const path = require("path")
 
 const createWindow = () => {
@@ -6,6 +6,9 @@ const createWindow = () => {
     width: 800,
     height: 600,
     titleBarStyle: "hiddenInset",
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+    },
   })
   win.loadFile(path.join(__dirname, "../renderer/index.html"))
 
@@ -14,6 +17,7 @@ const createWindow = () => {
 }
 
 app.whenReady().then(() => {
+  ipcMain.handle("ping", () => "pong")
   createWindow()
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
