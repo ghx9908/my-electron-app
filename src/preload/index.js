@@ -1,21 +1,47 @@
-const { ipcRenderer, webFrame } = require("electron")
+const { contextBridge, ipcRenderer } = require("electron")
 
-document.addEventListener("DOMContentLoaded", () => {
-  // 设置透明背景
-  webFrame.insertCSS("html body { background: transparent; }")
+// 暴露安全的 API 到渲染进程
+contextBridge.exposeInMainWorld("electronAPI", {
+  // 菜单相关
+  menu: {
+    // 显示上下文菜单
+    showContextMenu: () => ipcRenderer.send("show-context-menu"),
 
-  const clock = document.getElementById("clock")
+    // 监听菜单操作
+    onMenuAction: (callback) => {
+      ipcRenderer.on("menu-action", (event, action, data) => {
+        callback(action, data)
+      })
+    },
 
-  // 鼠标进入时钟区域时，禁用鼠标事件忽略（允许交互）
-  clock.addEventListener("mouseenter", () => {
-    ipcRenderer.send("set-ignore-mouse-events", false)
-  })
+    // 监听上下文菜单操作
+    onContextMenuAction: (callback) => {
+      ipcRenderer.on("context-menu-action", (event, action) => {
+        callback(action)
+      })
+    },
 
-  // 鼠标离开时钟区域时，启用鼠标事件忽略（允许拖拽）
-  clock.addEventListener("mouseleave", () => {
-    ipcRenderer.send("set-ignore-mouse-events", true, { forward: true })
-  })
+    // 监听托盘操作
+    onTrayAction: (callback) => {
+      ipcRenderer.on("tray-action", (event, action) => {
+        callback(action)
+      })
+    },
 
-  // 确保时钟元素可以拖拽
-  clock.style.webkitAppRegion = "drag"
+    // 监听 Dock 操作 (Mac 特有)
+    onDockAction: (callback) => {
+      ipcRenderer.on("dock-action", (event, action) => {
+        callback(action)
+      })
+    },
+  },
+
+  // 窗口控制
+  window: {
+    minimize: () => ipcRenderer.invoke("window-minimize"),
+    maximize: () => ipcRenderer.invoke("window-maximize"),
+    close: () => ipcRenderer.invoke("window-close"),
+    show: () => ipcRenderer.invoke("window-show"),
+    hide: () => ipcRenderer.invoke("window-hide"),
+  },
 })
