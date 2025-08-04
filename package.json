@@ -5,15 +5,21 @@
   "license": "MIT",
   "devDependencies": {
     "electron": "^37.2.4",
-    "electron-builder": "^24.9.1"
+    "electron-builder": "^24.9.1",
+    "@vitejs/plugin-vue": "^5.0.0",
+    "vite": "^5.0.0",
+    "vue": "^3.4.0"
   },
   "scripts": {
-    "dev": "electron .",
-    "build": "electron-builder",
-    "build:win": "electron-builder --win",
-    "build:mac": "electron-builder --mac",
-    "build:linux": "electron-builder --linux",
-    "pack": "electron-builder --dir"
+    "dev": "vite build --watch & electron .",
+    "dev:vite": "vite",
+    "build:vite": "vite build",
+    "preview": "vite preview",
+    "build": "vite build && electron-builder",
+    "build:win": "vite build && electron-builder --win",
+    "build:mac": "vite build && electron-builder --mac",
+    "build:linux": "vite build && electron-builder --linux",
+    "pack": "vite build && electron-builder --dir"
   },
   "build": {
     "appId": "com.example.my-electron-app",

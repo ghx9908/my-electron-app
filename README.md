@@ -1,194 +1,116 @@
-# Electron 菜单示例
+# Electron 菜单示例应用
 
-这个示例展示了 Electron 应用中四类原生菜单的实现方法。
+这是一个使用 Electron + Vue3 + Vite 构建的桌面应用示例，展示了各种菜单功能。
 
-## 四类菜单概述
-
-### 1. 📋 窗口菜单 (Application Menu)
-
-- **位置**: 应用窗口顶部
-- **特点**: 应用的主菜单，包含标准菜单项
-- **平台支持**: 所有平台
-- **实现**: `Menu.setApplicationMenu()`
-
-### 2. 🖱️ 上下文菜单 (Context Menu)
-
-- **位置**: 右键点击时显示
-- **特点**: 与当前内容相关的操作菜单
-- **平台支持**: 所有平台
-- **实现**: `Menu.popup()`
-
-### 3. 📌 托盘菜单 (Tray Menu)
-
-- **位置**: 系统托盘区域
-- **特点**: 即使窗口最小化也能访问
-- **平台支持**: 所有平台
-- **实现**: `Tray.setContextMenu()`
-
-### 4. 🚀 Dock 菜单 (Dock Menu)
-
-- **位置**: Mac Dock 中的应用图标
-- **特点**: Mac 平台特有功能
-- **平台支持**: 仅 Mac 平台
-- **实现**: `app.dock.setMenu()`
-
-## 文件结构
+## 项目结构
 
 ```
-src/menu-example/
-├── main.js                 # 主进程文件
-├── preload/
-│   └── menu-preload.js    # 预加载脚本
-├── renderer/
-│   ├── menu-demo.html     # 渲染进程 HTML
-│   └── menu-demo.js       # 渲染进程 JavaScript
-├── assets/
-│   └── icon.png          # 托盘图标
-└── README.md             # 说明文档
+my-electron-app/
+├── src/
+│   ├── main/           # Electron 主进程
+│   ├── preload/        # 预加载脚本
+│   └── renderer/       # 渲染进程 (Vue3 + Vite)
+│       ├── App.vue     # Vue3 主组件
+│       ├── main.js     # Vue3 应用入口
+│       ├── style.css   # 全局样式
+│       ├── index.html  # HTML 模板
+│       └── dist/       # 构建输出目录
+├── package.json
+├── vite.config.js      # Vite 配置
+└── README.md
 ```
 
-## 运行方法
+## 功能特性
 
-1. 确保已安装 Electron
-2. 在项目根目录运行：
-   ```bash
-   electron src/menu-example/main.js
-   ```
+- 🍽️ **窗口菜单** - 应用主菜单，包含文件、编辑、视图等标准菜单项
+- 🖱️ **上下文菜单** - 右键菜单，提供与当前内容相关的操作
+- 📌 **托盘菜单** - 系统托盘菜单，即使窗口最小化也能访问
+- 🚀 **Dock 菜单** - Mac 平台特有的 Dock 菜单功能
+- ⌨️ **键盘快捷键** - 支持 Ctrl+N、Ctrl+O、Ctrl+S 等快捷键
+- 📝 **操作日志** - 实时显示菜单操作日志
+- 🔔 **通知系统** - 美观的通知提示
 
-## 功能演示
+## 开发环境
 
-### 窗口菜单
+### 安装依赖
 
-- 文件 → 新建 (Ctrl+N)
-- 文件 → 打开 (Ctrl+O)
-- 视图 → 切换开发者工具
-- 窗口 → 显示托盘菜单
-
-### 上下文菜单
-
-- 在指定区域右键点击
-- 支持复制、粘贴等操作
-- 自定义操作选项
-
-### 托盘菜单
-
-- 点击托盘图标显示/隐藏窗口
-- 右键托盘图标查看菜单
-- 支持自定义托盘操作
-
-### Dock 菜单 (Mac)
-
-- 右键点击 Dock 中的应用图标
-- 新建窗口选项
-- 快速操作选项
-
-## 关键代码解析
-
-### 主进程菜单创建
-
-```javascript
-// 窗口菜单
-const template = [
-  {
-    label: "文件",
-    submenu: [
-      {
-        label: "新建",
-        accelerator: "CmdOrCtrl+N",
-        click: () => {
-          /* 处理逻辑 */
-        },
-      },
-    ],
-  },
-]
-const menu = Menu.buildFromTemplate(template)
-Menu.setApplicationMenu(menu)
-
-// 上下文菜单
-ipcMain.on("show-context-menu", (event) => {
-  const template = [
-    /* 菜单项 */
-  ]
-  const menu = Menu.buildFromTemplate(template)
-  menu.popup({ window: mainWindow })
-})
-
-// 托盘菜单
-const tray = new Tray(iconPath)
-const trayMenu = Menu.buildFromTemplate(trayTemplate)
-tray.setContextMenu(trayMenu)
-
-// Dock 菜单 (Mac)
-if (process.platform === "darwin") {
-  const dockMenu = Menu.buildFromTemplate(dockTemplate)
-  app.dock.setMenu(dockMenu)
-}
+```bash
+npm install
 ```
+
+### 开发模式
+
+```bash
+# 启动 Vite 开发服务器和 Electron
+npm run dev
+
+# 仅启动 Vite 开发服务器
+npm run dev:vite
+```
+
+### 构建应用
+
+```bash
+# 构建 Vue 应用
+npm run build:vite
+
+# 构建并打包 Electron 应用
+npm run build
+
+# 构建特定平台
+npm run build:win    # Windows
+npm run build:mac    # macOS
+npm run build:linux  # Linux
+```
+
+## 技术栈
+
+- **Electron** - 跨平台桌面应用框架
+- **Vue 3** - 渐进式 JavaScript 框架
+- **Vite** - 下一代前端构建工具
+- **Composition API** - Vue 3 的组合式 API
+
+## 开发说明
+
+### 渲染进程 (Vue3)
+
+- 使用 Vue 3 Composition API
+- 响应式数据管理
+- 组件化开发
+- 现代化的构建工具链
+
+### 主进程 (Electron)
+
+- 窗口管理
+- 菜单创建和管理
+- 系统托盘功能
+- 文件对话框
 
 ### 预加载脚本
 
-```javascript
-contextBridge.exposeInMainWorld("electronAPI", {
-  menu: {
-    showContextMenu: () => ipcRenderer.send("show-context-menu"),
-    onMenuAction: (callback) => {
-      ipcRenderer.on("menu-action", (event, action, data) => {
-        callback(action, data)
-      })
-    },
-  },
-})
-```
+- 安全的 IPC 通信
+- 上下文隔离
+- API 暴露给渲染进程
 
-## 最佳实践
+## 平台支持
 
-### 1. 安全性
+- ✅ Windows
+- ✅ macOS
+- ✅ Linux
 
-- 使用 `contextIsolation: true`
-- 通过预加载脚本暴露 API
-- 避免直接暴露 `ipcRenderer`
+## 菜单功能演示
 
-### 2. 平台兼容性
+1. **窗口菜单**: 点击窗口顶部的菜单栏
+2. **上下文菜单**: 在指定区域右键点击
+3. **托盘菜单**: 点击系统托盘图标
+4. **Dock 菜单**: 在 Mac 上右键点击 Dock 中的应用图标
+5. **快捷键**: 使用 Ctrl+N、Ctrl+O、Ctrl+S 等快捷键
 
-- 检查 `process.platform` 进行平台适配
-- Mac 特有功能使用条件判断
-- 快捷键使用 `CmdOrCtrl` 适配不同平台
+## 构建输出
 
-### 3. 用户体验
+构建后的文件位于 `src/renderer/dist/` 目录，包含：
 
-- 提供键盘快捷键
-- 菜单项有清晰的标签
-- 支持禁用/启用菜单项
+- `index.html` - 主页面
+- `assets/` - 静态资源 (CSS、JS)
 
-### 4. 错误处理
-
-- 菜单操作添加错误处理
-- 提供用户友好的错误信息
-- 记录操作日志
-
-## 常见问题
-
-### Q: 托盘图标不显示？
-
-A: 确保图标文件路径正确，建议使用 PNG 格式。
-
-### Q: Dock 菜单只在 Mac 上有效？
-
-A: 是的，这是 Mac 平台特有功能，其他平台会忽略。
-
-### Q: 上下文菜单位置不正确？
-
-A: 使用 `menu.popup({ window: mainWindow })` 确保菜单位置正确。
-
-### Q: 菜单项快捷键不工作？
-
-A: 检查 `accelerator` 格式是否正确，使用 `CmdOrCtrl` 适配不同平台。
-
-## 扩展功能
-
-- 动态菜单项
-- 菜单项状态管理
-- 自定义菜单样式
-- 多语言支持
-- 菜单项权限控制
+Electron 主进程会自动检测并使用构建后的文件。

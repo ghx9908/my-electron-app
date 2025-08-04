@@ -43,5 +43,34 @@ contextBridge.exposeInMainWorld("electronAPI", {
     close: () => ipcRenderer.invoke("window-close"),
     show: () => ipcRenderer.invoke("window-show"),
     hide: () => ipcRenderer.invoke("window-hide"),
+
+    // 子窗口相关
+    createChildWindow: (type) =>
+      ipcRenderer.invoke("create-child-window", type),
+    closeAllChildWindows: () => ipcRenderer.invoke("close-all-child-windows"),
+    sendMessage: (message) => ipcRenderer.invoke("send-message", message),
+
+    // 窗口间通信
+    sendToMainWindow: (message) =>
+      ipcRenderer.invoke("send-to-main-window", message),
+    sendToChildWindow: (windowIndex, message) =>
+      ipcRenderer.invoke("send-to-child-window", windowIndex, message),
+    broadcastMessage: (message) =>
+      ipcRenderer.invoke("broadcast-message", message),
+    getWindowInfo: () => ipcRenderer.invoke("get-window-info"),
+
+    // 监听窗口消息
+    onMessage: (callback) => {
+      ipcRenderer.on("window-message", (event, data) => {
+        callback(data)
+      })
+    },
+
+    // 监听子窗口消息
+    onChildWindowMessage: (callback) => {
+      ipcRenderer.on("child-window-message", (event, message) => {
+        callback(message)
+      })
+    },
   },
 })
