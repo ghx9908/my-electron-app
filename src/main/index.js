@@ -28,19 +28,33 @@ function createWindow() {
     },
   })
 
-  // 检查是否存在构建后的文件，如果存在则加载构建后的文件，否则加载开发文件
-  const builtPath = path.join(__dirname, "../renderer/dist/index.html")
-  const devPath = path.join(__dirname, "../renderer/index.html")
-
-  if (require("fs").existsSync(builtPath)) {
-    mainWindow.loadFile(builtPath)
-  } else {
-    mainWindow.loadFile(devPath)
-  }
-
-  // 开发时打开开发者工具
+  // 开发模式：加载 Vite 开发服务器
   if (process.env.NODE_ENV === "development") {
+    console.log("开发模式：加载 Vite 开发服务器")
+    mainWindow.loadURL("http://localhost:3000")
+
+    // 开发时打开开发者工具
     mainWindow.webContents.openDevTools()
+
+    // 监听 Vite 开发服务器的热更新
+    mainWindow.webContents.on("did-fail-load", () => {
+      console.log("页面加载失败，等待 Vite 服务器启动...")
+      setTimeout(() => {
+        mainWindow.loadURL("http://localhost:3000")
+      }, 1000)
+    })
+  } else {
+    // 生产模式：检查是否存在构建后的文件，如果存在则加载构建后的文件，否则加载开发文件
+    const builtPath = path.join(__dirname, "../renderer/dist/index.html")
+    const devPath = path.join(__dirname, "../renderer/index.html")
+
+    if (require("fs").existsSync(builtPath)) {
+      console.log("加载构建后的文件", builtPath)
+      mainWindow.loadFile(builtPath)
+    } else {
+      console.log("加载开发文件", devPath)
+      mainWindow.loadFile(devPath)
+    }
   }
 }
 
