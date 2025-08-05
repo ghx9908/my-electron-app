@@ -12,6 +12,14 @@
     "vue": "^3.4.0",
     "wait-on": "^8.0.4"
   },
+  "dependencies": {
+    "@vicons/ionicons5": "^0.13.0",
+    "alova": "^2.17.0",
+    "naive-ui": "^2.38.1",
+    "pinia": "^2.1.7",
+    "vfonts": "^0.0.3",
+    "vue-router": "^4.2.5"
+  },
   "scripts": {
     "dev": "NODE_ENV=development vite build --watch & electron .",
     "dev:hot": "NODE_ENV=development concurrently \"vite\" \"wait-on http://localhost:3000 && electron .\"",

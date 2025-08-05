@@ -10,6 +10,10 @@ const {
   shell,
   globalShortcut,
   session,
+  clipboard,
+  screen,
+  powerMonitor,
+  systemPreferences,
 } = require("electron")
 const path = require("path")
 const NetworkInterceptor = require("./network-interceptor")
