@@ -141,6 +141,71 @@
       <div class="notification-title">{{ notification.title }}</div>
       <div class="notification-message">{{ notification.message }}</div>
     </div>
+
+    <!-- 网络拦截器管理 -->
+    <div class="section">
+      <h3>🌐 网络拦截器管理</h3>
+      <div class="controls">
+        <button @click="enableNetworkInterceptor" :disabled="networkStatus.enabled">
+          启用拦截器
+        </button>
+        <button @click="disableNetworkInterceptor" :disabled="!networkStatus.enabled">
+          禁用拦截器
+        </button>
+        <button @click="clearNetworkInterceptors">
+          清空拦截器
+        </button>
+      </div>
+      
+      <div class="status">
+        <p>状态: {{ networkStatus.enabled ? '已启用' : '已禁用' }}</p>
+        <p>拦截器数量: {{ networkStatus.interceptors.length }}</p>
+      </div>
+    </div>
+
+    <!-- 网络请求测试 -->
+    <div class="section">
+      <h3>🧪 网络请求测试</h3>
+      <div class="controls">
+        <button @click="testNormalRequest">普通请求</button>
+        <button @click="testInterceptedRequest">被拦截请求</button>
+        <button @click="testErrorRequest">错误请求</button>
+        <button @click="testDelayRequest">延迟请求</button>
+      </div>
+      
+      <div class="input-group">
+        <input 
+          v-model="testUrl" 
+          placeholder="输入测试 URL" 
+          class="message-input"
+        />
+        <button @click="testCustomRequest">测试自定义 URL</button>
+      </div>
+      
+      <div class="response-area">
+        <h4>响应结果:</h4>
+        <pre>{{ networkResponse }}</pre>
+      </div>
+    </div>
+
+    <!-- 拦截器配置 -->
+    <div class="section">
+      <h3>⚙️ 拦截器配置</h3>
+      <div class="controls">
+        <button @click="addCustomInterceptor">添加自定义拦截器</button>
+        <button @click="simulateNetworkDelay">模拟网络延迟</button>
+        <button @click="simulateNetworkError">模拟网络错误</button>
+      </div>
+      
+      <div class="input-group">
+        <input 
+          v-model="customInterceptorType" 
+          placeholder="拦截器类型 (beforeRequest, beforeSendHeaders, etc.)" 
+          class="message-input"
+        />
+        <button @click="addTypedInterceptor">添加指定类型拦截器</button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -450,6 +515,176 @@ export default {
       }
     }
 
+    // 网络拦截器相关
+    const networkStatus = ref({ enabled: false, interceptors: [] })
+    const networkResponse = ref('')
+    const testUrl = ref('https://httpbin.org/get')
+    const customInterceptorType = ref('beforeRequest')
+
+    // 网络拦截器方法
+    const enableNetworkInterceptor = async () => {
+      try {
+        const status = await window.electronAPI.networkInterceptor.enable()
+        networkStatus.value = status
+        addLog('网络拦截器已启用')
+      } catch (error) {
+        addLog(`启用网络拦截器失败: ${error.message}`)
+      }
+    }
+
+    const disableNetworkInterceptor = async () => {
+      try {
+        const status = await window.electronAPI.networkInterceptor.disable()
+        networkStatus.value = status
+        addLog('网络拦截器已禁用')
+      } catch (error) {
+        addLog(`禁用网络拦截器失败: ${error.message}`)
+      }
+    }
+
+    const clearNetworkInterceptors = async () => {
+      try {
+        const status = await window.electronAPI.networkInterceptor.clearInterceptors()
+        networkStatus.value = status
+        addLog('已清空所有拦截器')
+      } catch (error) {
+        addLog(`清空拦截器失败: ${error.message}`)
+      }
+    }
+
+    // 网络请求测试方法
+    const testNormalRequest = async () => {
+      try {
+        const response = await fetch('https://httpbin.org/get')
+        const data = await response.json()
+        networkResponse.value = JSON.stringify(data, null, 2)
+        addLog('普通请求测试完成')
+      } catch (error) {
+        networkResponse.value = `错误: ${error.message}`
+        addLog(`普通请求测试失败: ${error.message}`)
+      }
+    }
+
+    const testInterceptedRequest = async () => {
+      try {
+        const response = await fetch('https://api.example.com/users')
+        const data = await response.json()
+        networkResponse.value = JSON.stringify(data, null, 2)
+        addLog('被拦截请求测试完成')
+      } catch (error) {
+        networkResponse.value = `错误: ${error.message}`
+        addLog(`被拦截请求测试失败: ${error.message}`)
+      }
+    }
+
+    const testErrorRequest = async () => {
+      try {
+        const response = await fetch('https://error.example.com/api')
+        const data = await response.json()
+        networkResponse.value = JSON.stringify(data, null, 2)
+        addLog('错误请求测试完成')
+      } catch (error) {
+        networkResponse.value = `错误: ${error.message}`
+        addLog(`错误请求测试失败: ${error.message}`)
+      }
+    }
+
+    const testDelayRequest = async () => {
+      try {
+        const startTime = Date.now()
+        const response = await fetch('https://httpbin.org/delay/2')
+        const data = await response.json()
+        const endTime = Date.now()
+        networkResponse.value = JSON.stringify({
+          ...data,
+          requestTime: `${endTime - startTime}ms`
+        }, null, 2)
+        addLog('延迟请求测试完成')
+      } catch (error) {
+        networkResponse.value = `错误: ${error.message}`
+        addLog(`延迟请求测试失败: ${error.message}`)
+      }
+    }
+
+    const testCustomRequest = async () => {
+      if (!testUrl.value) {
+        addLog('请输入测试 URL')
+        return
+      }
+      
+      try {
+        const response = await fetch(testUrl.value)
+        const data = await response.json()
+        networkResponse.value = JSON.stringify(data, null, 2)
+        addLog(`自定义请求测试完成: ${testUrl.value}`)
+      } catch (error) {
+        networkResponse.value = `错误: ${error.message}`
+        addLog(`自定义请求测试失败: ${error.message}`)
+      }
+    }
+
+    // 拦截器配置方法
+    const addCustomInterceptor = async () => {
+      try {
+        const status = await window.electronAPI.networkInterceptor.addInterceptor('beforeRequest', (details) => {
+          console.log('自定义拦截器:', details.url)
+          return {}
+        })
+        networkStatus.value = status
+        addLog('已添加自定义拦截器')
+      } catch (error) {
+        addLog(`添加自定义拦截器失败: ${error.message}`)
+      }
+    }
+
+    const simulateNetworkDelay = async () => {
+      try {
+        const status = await window.electronAPI.networkInterceptor.simulateDelay(2000)
+        networkStatus.value = status
+        addLog('已添加网络延迟模拟 (2秒)')
+      } catch (error) {
+        addLog(`添加网络延迟模拟失败: ${error.message}`)
+      }
+    }
+
+    const simulateNetworkError = async () => {
+      try {
+        const status = await window.electronAPI.networkInterceptor.simulateError('error.example.com')
+        networkStatus.value = status
+        addLog('已添加网络错误模拟')
+      } catch (error) {
+        addLog(`添加网络错误模拟失败: ${error.message}`)
+      }
+    }
+
+    const addTypedInterceptor = async () => {
+      if (!customInterceptorType.value) {
+        addLog('请输入拦截器类型')
+        return
+      }
+      
+      try {
+        const status = await window.electronAPI.networkInterceptor.addInterceptor(customInterceptorType.value, (details) => {
+          console.log(`${customInterceptorType.value} 拦截器:`, details.url)
+          return {}
+        })
+        networkStatus.value = status
+        addLog(`已添加 ${customInterceptorType.value} 类型拦截器`)
+      } catch (error) {
+        addLog(`添加指定类型拦截器失败: ${error.message}`)
+      }
+    }
+
+    // 初始化网络拦截器状态
+    const initNetworkInterceptor = async () => {
+      try {
+        const status = await window.electronAPI.networkInterceptor.getStatus()
+        networkStatus.value = status
+      } catch (error) {
+        console.error('获取网络拦截器状态失败:', error)
+      }
+    }
+
     onMounted(() => {
       addLog("应用已启动，等待菜单操作...", "success")
       setupMenuListeners()
@@ -473,6 +708,9 @@ export default {
           showNotification("窗口消息", data.message)
         })
       }
+
+      // 初始化网络拦截器状态
+      initNetworkInterceptor()
     })
 
     return {
@@ -490,7 +728,23 @@ export default {
       sendToChildWindow,
       broadcastMessage,
       getWindowInfo,
-      sendToSpecificChild
+      sendToSpecificChild,
+      networkStatus,
+      networkResponse,
+      testUrl,
+      customInterceptorType,
+      enableNetworkInterceptor,
+      disableNetworkInterceptor,
+      clearNetworkInterceptors,
+      testNormalRequest,
+      testInterceptedRequest,
+      testErrorRequest,
+      testDelayRequest,
+      testCustomRequest,
+      addCustomInterceptor,
+      simulateNetworkDelay,
+      simulateNetworkError,
+      addTypedInterceptor
     }
   }
 }

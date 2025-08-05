@@ -228,3 +228,86 @@ button:hover {
     opacity: 0;
   }
 } 
+
+/* 网络拦截器相关样式 */
+.response-area {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.response-area pre {
+  margin: 0;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.response-area h4 {
+  margin: 0 0 10px 0;
+  color: #333;
+}
+
+/* 状态显示样式 */
+.status {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #e8f5e8;
+  border-radius: 4px;
+  border-left: 4px solid #4caf50;
+}
+
+.status p {
+  margin: 5px 0;
+  font-size: 14px;
+  color: #2e7d32;
+}
+
+/* 拦截器配置区域 */
+.interceptor-config {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #fff3e0;
+  border-radius: 4px;
+  border-left: 4px solid #ff9800;
+}
+
+/* 网络请求测试区域 */
+.network-test {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #e3f2fd;
+  border-radius: 4px;
+  border-left: 4px solid #2196f3;
+}
+
+/* 按钮组样式 */
+.button-group {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.button-group button {
+  flex: 1;
+  min-width: 120px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .button-group {
+    flex-direction: column;
+  }
+  
+  .button-group button {
+    min-width: auto;
+  }
+  
+  .response-area {
+    max-height: 150px;
+  }
+} 

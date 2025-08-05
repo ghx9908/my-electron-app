@@ -73,4 +73,25 @@ contextBridge.exposeInMainWorld("electronAPI", {
       })
     },
   },
+
+  // 网络拦截器相关 API
+  networkInterceptor: {
+    enable: () => ipcRenderer.invoke("network-interceptor-enable"),
+    disable: () => ipcRenderer.invoke("network-interceptor-disable"),
+    getStatus: () => ipcRenderer.invoke("network-interceptor-status"),
+    addInterceptor: (type, handler) =>
+      ipcRenderer.invoke("network-interceptor-add", type, handler),
+    removeInterceptor: (type) =>
+      ipcRenderer.invoke("network-interceptor-remove", type),
+    clearInterceptors: () => ipcRenderer.invoke("network-interceptor-clear"),
+    simulateDelay: (delayMs) =>
+      ipcRenderer.invoke("network-interceptor-simulate-delay", delayMs),
+    simulateError: (urlPattern, errorCode) =>
+      ipcRenderer.invoke(
+        "network-interceptor-simulate-error",
+        urlPattern,
+        errorCode
+      ),
+    getStats: () => ipcRenderer.invoke("network-interceptor-stats"),
+  },
 })

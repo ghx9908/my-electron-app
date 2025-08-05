@@ -1,0 +1,26 @@
+{
+  "message": "这是被拦截的 API 响应",
+  "timestamp": "2024-01-01T00:00:00.000Z",
+  "intercepted": true,
+  "data": {
+    "users": [
+      {
+        "id": 1,
+        "name": "张三",
+        "email": "zhangsan@example.com"
+      },
+      {
+        "id": 2,
+        "name": "李四",
+        "email": "lisi@example.com"
+      }
+    ],
+    "posts": [
+      {
+        "id": 1,
+        "title": "Electron 网络拦截教程",
+        "content": "这是一个关于 Electron 网络拦截的详细教程..."
+      }
+    ]
+  }
+} 

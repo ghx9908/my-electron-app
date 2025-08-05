@@ -8,13 +8,19 @@ const {
   ipcMain,
   dialog,
   shell,
+  globalShortcut,
+  session,
 } = require("electron")
 const path = require("path")
+const NetworkInterceptor = require("./network-interceptor")
 
 let mainWindow
 let tray
 let childWindows = [] // 存储子窗口的数组
 let windowMessageQueue = new Map() // 存储窗口消息队列
+
+// 创建网络拦截器实例
+const networkInterceptor = new NetworkInterceptor()
 
 // 创建主窗口
 function createWindow() {
@@ -742,17 +748,32 @@ function createDockMenu() {
 }
 
 // 应用生命周期事件
+// 当 Electron 完成初始化并准备创建浏览器窗口时调用此方法
 app.whenReady().then(() => {
-  createWindow()
-  createApplicationMenu()
-  createContextMenu()
-  createTrayMenu()
-  createDockMenu()
+  // 启用网络拦截器
+  networkInterceptor.enable()
 
-  app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow()
+  createWindow()
+
+  // 注册全局快捷键
+  globalShortcut.register("CommandOrControl+Shift+I", () => {
+    if (mainWindow) {
+      mainWindow.webContents.toggleDevTools()
     }
+  })
+
+  // 注册网络拦截器快捷键
+  globalShortcut.register("CommandOrControl+Shift+N", () => {
+    if (networkInterceptor.getStatus().enabled) {
+      networkInterceptor.disable()
+    } else {
+      networkInterceptor.enable()
+    }
+    console.log("网络拦截器状态:", networkInterceptor.getStatus())
+  })
+
+  app.on("activate", function () {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 })
 
@@ -845,4 +866,51 @@ ipcMain.handle("broadcast-message", (event, message) => {
 ipcMain.handle("get-window-info", () => {
   console.log("获取窗口信息")
   return getWindowInfo()
+})
+
+// 网络拦截器相关 IPC 处理器
+ipcMain.handle("network-interceptor-enable", () => {
+  networkInterceptor.enable()
+  return networkInterceptor.getStatus()
+})
+
+ipcMain.handle("network-interceptor-disable", () => {
+  networkInterceptor.disable()
+  return networkInterceptor.getStatus()
+})
+
+ipcMain.handle("network-interceptor-status", () => {
+  return networkInterceptor.getStatus()
+})
+
+ipcMain.handle("network-interceptor-add", (event, type, handler) => {
+  networkInterceptor.addInterceptor(type, handler)
+  return networkInterceptor.getStatus()
+})
+
+ipcMain.handle("network-interceptor-remove", (event, type) => {
+  networkInterceptor.removeInterceptor(type)
+  return networkInterceptor.getStatus()
+})
+
+ipcMain.handle("network-interceptor-clear", () => {
+  networkInterceptor.clearInterceptors()
+  return networkInterceptor.getStatus()
+})
+
+ipcMain.handle("network-interceptor-simulate-delay", (event, delayMs) => {
+  networkInterceptor.simulateDelay(delayMs)
+  return networkInterceptor.getStatus()
+})
+
+ipcMain.handle(
+  "network-interceptor-simulate-error",
+  (event, urlPattern, errorCode) => {
+    networkInterceptor.simulateError(urlPattern, errorCode)
+    return networkInterceptor.getStatus()
+  }
+)
+
+ipcMain.handle("network-interceptor-stats", () => {
+  return networkInterceptor.getRequestStats()
 })
