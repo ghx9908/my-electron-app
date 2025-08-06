@@ -2,42 +2,9 @@ const { contextBridge, ipcRenderer } = require("electron")
 
 // 暴露安全的 API 到渲染进程
 contextBridge.exposeInMainWorld("electronAPI", {
-  // 菜单相关
-  menu: {
-    // 显示上下文菜单
-    showContextMenu: () => ipcRenderer.send("show-context-menu"),
-
-    // 监听菜单操作
-    onMenuAction: (callback) => {
-      ipcRenderer.on("menu-action", (event, action, data) => {
-        callback(action, data)
-      })
-    },
-
-    // 监听上下文菜单操作
-    onContextMenuAction: (callback) => {
-      ipcRenderer.on("context-menu-action", (event, action) => {
-        callback(action)
-      })
-    },
-
-    // 监听托盘操作
-    onTrayAction: (callback) => {
-      ipcRenderer.on("tray-action", (event, action) => {
-        callback(action)
-      })
-    },
-
-    // 监听 Dock 操作 (Mac 特有)
-    onDockAction: (callback) => {
-      ipcRenderer.on("dock-action", (event, action) => {
-        callback(action)
-      })
-    },
-  },
-
-  // 窗口控制
+  // 窗口相关API
   window: {
+    // 基本窗口控制
     minimize: () => ipcRenderer.invoke("window-minimize"),
     maximize: () => ipcRenderer.invoke("window-maximize"),
     close: () => ipcRenderer.invoke("window-close"),
@@ -72,18 +39,123 @@ contextBridge.exposeInMainWorld("electronAPI", {
         callback(message)
       })
     },
+
+    // 移除消息监听器
+    removeMessageListener: (channel) => {
+      ipcRenderer.removeAllListeners(channel)
+    },
   },
 
-  // 网络拦截器相关 API
+  // 菜单相关API
+  menu: {
+    // 显示上下文菜单
+    showContextMenu: () => ipcRenderer.send("show-context-menu"),
+
+    // 监听菜单操作
+    onMenuAction: (callback) => {
+      ipcRenderer.on("menu-action", (event, action, data) => {
+        callback(action, data)
+      })
+    },
+
+    // 监听上下文菜单操作
+    onContextMenuAction: (callback) => {
+      ipcRenderer.on("context-menu-action", (event, action) => {
+        callback(action)
+      })
+    },
+
+    // 监听托盘操作
+    onTrayAction: (callback) => {
+      ipcRenderer.on("tray-action", (event, action) => {
+        callback(action)
+      })
+    },
+
+    // 监听 Dock 操作 (Mac 特有)
+    onDockAction: (callback) => {
+      ipcRenderer.on("dock-action", (event, action) => {
+        callback(action)
+      })
+    },
+
+    // 获取菜单信息
+    getMenuInfo: () => ipcRenderer.invoke("get-menu-info"),
+
+    // 移除菜单监听器
+    removeMenuListeners: () => {
+      ipcRenderer.removeAllListeners("menu-action")
+      ipcRenderer.removeAllListeners("context-menu-action")
+      ipcRenderer.removeAllListeners("tray-action")
+      ipcRenderer.removeAllListeners("dock-action")
+    },
+  },
+
+  // 系统相关API
+  system: {
+    // 剪贴板操作
+    clipboard: {
+      readText: () => ipcRenderer.invoke("clipboard-read-text"),
+      writeText: (text) => ipcRenderer.invoke("clipboard-write-text", text),
+      readHTML: () => ipcRenderer.invoke("clipboard-read-html"),
+      writeHTML: (html) => ipcRenderer.invoke("clipboard-write-html", html),
+      clear: () => ipcRenderer.invoke("clipboard-clear"),
+      availableFormats: () => ipcRenderer.invoke("clipboard-available-formats"),
+    },
+
+    // 屏幕操作
+    screen: {
+      getPrimaryDisplay: () => ipcRenderer.invoke("screen-get-primary-display"),
+      getAllDisplays: () => ipcRenderer.invoke("screen-get-all-displays"),
+      getCursorScreenPoint: () =>
+        ipcRenderer.invoke("screen-get-cursor-screen-point"),
+    },
+
+    // 电源操作
+    power: {
+      isOnBattery: () => ipcRenderer.invoke("power-is-on-battery"),
+      isCharging: () => ipcRenderer.invoke("power-is-charging"),
+      getBatteryLevel: () => ipcRenderer.invoke("power-get-battery-level"),
+      getTimeRemaining: () => ipcRenderer.invoke("power-get-time-remaining"),
+      getSystemIdleTime: () => ipcRenderer.invoke("power-get-system-idle-time"),
+    },
+
+    // 系统偏好设置
+    preferences: {
+      isDarkMode: () => ipcRenderer.invoke("system-is-dark-mode"),
+      isHighContrast: () => ipcRenderer.invoke("system-is-high-contrast"),
+      isInvertedColors: () => ipcRenderer.invoke("system-is-inverted-colors"),
+      getColor: (color) => ipcRenderer.invoke("system-get-color", color),
+      getSystemColor: (color) =>
+        ipcRenderer.invoke("system-get-system-color", color),
+      getAppLevelAppearance: () =>
+        ipcRenderer.invoke("system-get-app-level-appearance"),
+      setAppLevelAppearance: (appearance) =>
+        ipcRenderer.invoke("system-set-app-level-appearance", appearance),
+    },
+
+    // 获取系统信息
+    getSystemInfo: () => ipcRenderer.invoke("get-system-info"),
+    getPowerState: () => ipcRenderer.invoke("get-power-state"),
+    getScreenInfo: () => ipcRenderer.invoke("get-screen-info"),
+    getSystemInfoOnly: () => ipcRenderer.invoke("get-system-info-only"),
+  },
+
+  // 网络拦截器相关API
   networkInterceptor: {
+    // 基本控制
     enable: () => ipcRenderer.invoke("network-interceptor-enable"),
     disable: () => ipcRenderer.invoke("network-interceptor-disable"),
     getStatus: () => ipcRenderer.invoke("network-interceptor-status"),
+
+    // 拦截器管理
     addInterceptor: (type, handler) =>
       ipcRenderer.invoke("network-interceptor-add", type, handler),
     removeInterceptor: (type) =>
       ipcRenderer.invoke("network-interceptor-remove", type),
     clearInterceptors: () => ipcRenderer.invoke("network-interceptor-clear"),
+
+    // 模拟功能
     simulateDelay: (delayMs) =>
       ipcRenderer.invoke("network-interceptor-simulate-delay", delayMs),
     simulateError: (urlPattern, errorCode) =>
@@ -92,6 +164,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
         urlPattern,
         errorCode
       ),
+
+    // 统计信息
     getStats: () => ipcRenderer.invoke("network-interceptor-stats"),
   },
 })
