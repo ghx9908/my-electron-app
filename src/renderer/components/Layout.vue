@@ -90,7 +90,8 @@ import {
   MenuOutline as MenuIcon,
   PeopleOutline,
   ChatbubblesOutline,
-  CodeSlashOutline
+  CodeSlashOutline,
+  LinkOutline
 } from '@vicons/ionicons5'
 import NotificationComponent from './NotificationComponent.vue'
 
@@ -145,6 +146,12 @@ const menuOptions = [
     key: 'api-test',
     icon: renderIcon(CodeSlashOutline),
     path: '/api-test'
+  },
+  {
+    label: '协议演示',
+    key: 'protocol-demo',
+    icon: renderIcon(LinkOutline),
+    path: '/protocol-demo'
   }
 ]
 

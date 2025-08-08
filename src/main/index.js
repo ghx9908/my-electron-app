@@ -6,6 +6,7 @@ const WindowManager = require("./window-manager")
 const MenuManager = require("./menu-manager")
 const SystemManager = require("./system-manager")
 const NetworkInterceptor = require("./network-interceptor")
+const ProtocolManager = require("./protocol-manager")
 const IpcHandler = require("./ipc-handler")
 
 // 创建管理器实例
@@ -13,11 +14,13 @@ const windowManager = new WindowManager()
 const menuManager = new MenuManager(windowManager)
 const systemManager = new SystemManager()
 const networkInterceptor = new NetworkInterceptor()
+const protocolManager = new ProtocolManager(windowManager)
 const ipcHandler = new IpcHandler(
   windowManager,
   menuManager,
   systemManager,
-  networkInterceptor
+  networkInterceptor,
+  protocolManager
 )
 
 // 应用生命周期管理
@@ -26,6 +29,9 @@ app.whenReady().then(() => {
 
   // 初始化屏幕信息（在app ready后）
   systemManager.initScreenInfo()
+
+  // 注册自定义协议
+  protocolManager.registerProtocol()
 
   // 创建主窗口
   const mainWindow = windowManager.createMainWindow()
@@ -87,6 +93,11 @@ function registerGlobalShortcuts() {
     windowManager.closeAllChildWindows()
     console.log("关闭所有子窗口")
   })
+
+  // 协议测试快捷键
+  globalShortcut.register("CmdOrCtrl+Shift+P", () => {
+    console.log("🔗 协议状态:", protocolManager.getProtocolStatus())
+  })
 }
 
 // 应用关闭事件
@@ -102,6 +113,9 @@ app.on("before-quit", () => {
 
   // 注销全局快捷键
   globalShortcut.unregisterAll()
+
+  // 清理协议管理器
+  protocolManager.cleanup()
 
   // 清理IPC处理器
   ipcHandler.cleanup()
@@ -130,5 +144,6 @@ module.exports = {
   menuManager,
   systemManager,
   networkInterceptor,
+  protocolManager,
   ipcHandler,
 }

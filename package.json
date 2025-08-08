@@ -5,34 +5,28 @@
   "license": "MIT",
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.0",
-    "concurrently": "^9.2.0",
     "electron": "^37.2.4",
     "electron-builder": "^24.9.1",
-    "vite": "^5.0.0",
-    "vue": "^3.4.0",
-    "wait-on": "^8.0.4"
+    "vue": "^3.4.0"
   },
   "dependencies": {
     "@vicons/ionicons5": "^0.13.0",
     "alova": "^2.17.0",
+    "electron-vite": "^4.0.0",
     "naive-ui": "^2.38.1",
     "pinia": "^2.1.7",
     "vfonts": "^0.0.3",
     "vue-router": "^4.2.5"
   },
   "scripts": {
-    "dev": "NODE_ENV=development vite build --watch & electron .",
-    "dev:hot": "NODE_ENV=development concurrently \"vite\" \"wait-on http://localhost:3000 && electron .\"",
-    "dev:electron-vite": "NODE_ENV=development electron-vite dev",
-    "start": "NODE_ENV=development electron .",
-    "dev:vite": "vite",
-    "build:vite": "vite build",
-    "preview": "vite preview",
-    "build": "vite build && electron-builder",
-    "build:win": "vite build && electron-builder --win",
-    "build:mac": "vite build && electron-builder --mac",
-    "build:linux": "vite build && electron-builder --linux",
-    "pack": "vite build && electron-builder --dir"
+    "dev": "electron-vite dev",
+    "dev:hot": "electron-vite dev --watch",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "build:win": "electron-vite build && electron-builder --win",
+    "build:mac": "electron-vite build && electron-builder --mac",
+    "build:linux": "electron-vite build && electron-builder --linux",
+    "pack": "electron-vite build && electron-builder --dir"
   },
   "build": {
     "appId": "com.example.my-electron-app",

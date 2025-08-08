@@ -1,11 +1,18 @@
 const { ipcMain } = require("electron")
 
 class IpcHandler {
-  constructor(windowManager, menuManager, systemManager, networkInterceptor) {
+  constructor(
+    windowManager,
+    menuManager,
+    systemManager,
+    networkInterceptor,
+    protocolManager
+  ) {
     this.windowManager = windowManager
     this.menuManager = menuManager
     this.systemManager = systemManager
     this.networkInterceptor = networkInterceptor
+    this.protocolManager = protocolManager
   }
 
   // 设置所有IPC处理器
@@ -14,6 +21,7 @@ class IpcHandler {
     this.setupMenuHandlers()
     this.setupSystemHandlers()
     this.setupNetworkHandlers()
+    this.setupProtocolHandlers()
   }
 
   // 设置窗口相关的IPC处理器
@@ -308,6 +316,57 @@ class IpcHandler {
     })
   }
 
+  // 设置协议相关的IPC处理器
+  setupProtocolHandlers() {
+    // 获取协议状态
+    ipcMain.handle("protocol-get-status", () => {
+      return this.protocolManager.getProtocolStatus()
+    })
+
+    // 测试协议URL
+    ipcMain.handle("protocol-test-url", (event, url) => {
+      try {
+        this.protocolManager.handleProtocolUrl(url)
+        return { success: true, message: "协议URL处理成功" }
+      } catch (error) {
+        return { success: false, error: error.message }
+      }
+    })
+
+    // 生成协议URL
+    ipcMain.handle("protocol-generate-url", (event, action, params) => {
+      const protocolName = this.protocolManager.protocolName
+      const url = new URL(`${protocolName}://${action}`)
+
+      // 添加参数
+      Object.entries(params).forEach(([key, value]) => {
+        url.searchParams.set(key, value)
+      })
+
+      return { success: true, url: url.toString() }
+    })
+
+    // 复制协议URL到剪贴板
+    ipcMain.handle("protocol-copy-url", (event, url) => {
+      try {
+        this.systemManager.clipboardOperations().writeText(url)
+        return { success: true, message: "协议URL已复制到剪贴板" }
+      } catch (error) {
+        return { success: false, error: error.message }
+      }
+    })
+
+    // 打开协议URL（在浏览器中）
+    ipcMain.handle("protocol-open-url", (event, url) => {
+      try {
+        require("electron").shell.openExternal(url)
+        return { success: true, message: "协议URL已在浏览器中打开" }
+      } catch (error) {
+        return { success: false, error: error.message }
+      }
+    })
+  }
+
   // 清理所有IPC处理器
   cleanup() {
     // 移除所有IPC处理器
@@ -359,6 +418,11 @@ class IpcHandler {
     ipcMain.removeHandler("network-interceptor-simulate-delay")
     ipcMain.removeHandler("network-interceptor-simulate-error")
     ipcMain.removeHandler("network-interceptor-stats")
+    ipcMain.removeHandler("protocol-get-status")
+    ipcMain.removeHandler("protocol-test-url")
+    ipcMain.removeHandler("protocol-generate-url")
+    ipcMain.removeHandler("protocol-copy-url")
+    ipcMain.removeHandler("protocol-open-url")
   }
 }
 

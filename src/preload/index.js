@@ -168,4 +168,63 @@ contextBridge.exposeInMainWorld("electronAPI", {
     // 统计信息
     getStats: () => ipcRenderer.invoke("network-interceptor-stats"),
   },
+
+  // 协议相关API
+  protocol: {
+    // 获取协议状态
+    getStatus: () => ipcRenderer.invoke("protocol-get-status"),
+
+    // 测试协议URL
+    testUrl: (url) => ipcRenderer.invoke("protocol-test-url", url),
+
+    // 生成协议URL
+    generateUrl: (action, params) =>
+      ipcRenderer.invoke("protocol-generate-url", action, params),
+
+    // 复制协议URL到剪贴板
+    copyUrl: (url) => ipcRenderer.invoke("protocol-copy-url", url),
+
+    // 在浏览器中打开协议URL
+    openUrl: (url) => ipcRenderer.invoke("protocol-open-url", url),
+
+    // 监听协议相关事件
+    onProtocolAction: (callback) => {
+      ipcRenderer.on("protocol-action", (event, data) => {
+        callback(data)
+      })
+    },
+
+    onProtocolNavigate: (callback) => {
+      ipcRenderer.on("protocol-navigate", (event, data) => {
+        callback(data)
+      })
+    },
+
+    onProtocolTest: (callback) => {
+      ipcRenderer.on("protocol-test", (event, data) => {
+        callback(data)
+      })
+    },
+
+    onProtocolMessage: (callback) => {
+      ipcRenderer.on("protocol-message", (event, data) => {
+        callback(data)
+      })
+    },
+
+    onProtocolUnknown: (callback) => {
+      ipcRenderer.on("protocol-unknown", (event, data) => {
+        callback(data)
+      })
+    },
+
+    // 移除协议监听器
+    removeProtocolListeners: () => {
+      ipcRenderer.removeAllListeners("protocol-action")
+      ipcRenderer.removeAllListeners("protocol-navigate")
+      ipcRenderer.removeAllListeners("protocol-test")
+      ipcRenderer.removeAllListeners("protocol-message")
+      ipcRenderer.removeAllListeners("protocol-unknown")
+    },
+  },
 })

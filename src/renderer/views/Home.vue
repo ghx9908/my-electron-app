@@ -90,7 +90,8 @@ import {
   ChatbubblesOutline,
   GlobeOutline,
   CodeSlashOutline,
-  HomeOutline
+  HomeOutline,
+  LinkOutline
 } from '@vicons/ionicons5'
 
 const router = useRouter()
@@ -138,6 +139,14 @@ const features = [
     icon: CodeSlashOutline,
     color: '#9b59b6',
     path: '/api-test'
+  },
+  {
+    key: 'protocol-demo',
+    title: '协议演示',
+    description: '演示如何使用 Electron 的协议模块，拦截和处理自定义协议请求。',
+    icon: LinkOutline,
+    color: '#1abc9c',
+    path: '/protocol-demo'
   }
 ]
 
